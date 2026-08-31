@@ -1,6 +1,12 @@
 def fibonacci(n):
     global call_count
-    raise NotImplementedError("TODO: replace this line with one that not only calculates, but also counts how many times it has been called.")
+    call_count += 1
+    if n <= 0:
+        return 0
+    if n == 1:
+        return 1
+    return fibonacci(n-1) + fibonacci(n-2)
+
 
 def is_positive_integer(text):
     try:
@@ -19,4 +25,5 @@ if __name__ == "__main__":
         start = time.perf_counter()
         result = fibonacci(int(text))
         end = time.perf_counter()
+        print(call_count)
         print(f"fibonacci({int(text)}) = {result}\nCalculating this took {end - start:.4e} seconds\nThe function \"fibonacci\" was called {call_count} times.")

@@ -12,11 +12,11 @@ The Fibonacci sequence is a sequence of numbers where:
 
 ```
 TODO: Answer the following questions:
-fibonacci(5) = 
-fibonacci(6) = 
-fibonacci(7) = 
-fibonacci(8) = 
-fibonacci(9) = 
+fibonacci(5) = 5
+fibonacci(6) = 8
+fibonacci(7) = 13
+fibonacci(8) = 21
+fibonacci(9) = 34
 ```
 
 ## Basic implementation
@@ -39,15 +39,16 @@ The code version also tells you how much time does it take to complete each calc
 ```
 TODO:
 1. Explain what the code above is doing.
-A: 
+A: The function takes in the integer input and evaluates if less than or equal to 0 and/or 1. If it is it simply returns those respective values. If those two conditions aren't met the function calls itself passes a decremented n value and adds it to a minus 2 decremented n value.
+
 2. What happens if we remove the "if ... return ..." and only keep the last line?
-A: 
+A: If the user inputs 0 or 1 those edge cases will not be caught and eventually the program will crash as fibonacci cant include negative numbers and their is no stop case of 0 or 1.
 3. What is fibonacci(20)? how much time did it take to calculate that?
-A: 
+A: 6765. 1.9001e-03 seconds
 4. What is fibonacci(30)? how much time did it take to calculate that?
-A: 
+A: 832040. 8.9148e-02 seconds
 5. How much time did it take you to calculate fibonacci(40)? (this might take a while...)
-A: 
+A: 102334155. 1.3819e+01 seconds
 ```
 
 ## How many function calls?
@@ -56,11 +57,17 @@ Modify ``fibonacci_counting.py`` so that it does the same calculation as ``fibon
 ```
 TODO:
 1. How many function calls does fibonacci(1) take?
+1 time
 2. How many function calls does fibonacci(5) take?
+15 times
 3. How many function calls does fibonacci(10) take?
+177 times
 4. Why is it so slow? Where does the complexity come from?
+The amount of recursion that occured for n to decrement to 0
 5. Is this O(n)? is this O(2^n)? Why?
+O(2^n), because the upper bound almost doubles each time as the recursion multiple calls.
 6. Is this Ω(n)? Why?
+Yes, because omega represents the lower bound of what is required to accurately run the function.
 ```
 
 ## Memoization Optimization
@@ -69,11 +76,18 @@ Take a look at ``fibonacci_counting.py``, where memoization is used.
 ```
 TODO:
 1. How is this one different from the previous one?
+This one utilizes an array.
 2. How much time does it take to calculate fibonacci(30)?
+4.0300e-05 seconds
 3. Why is it often faster?
+This utilizes an array it only has to traverse once reducing its time complexity to O(n)
+It utilizes and traverses through an array
 4. Also modify this file to count: how many times the function had to be called for fibonacci(30)?
+59 times
 5. Is this O(n)? is this O(2^n)? Why?
+It is O(2^n) because it represents the worst case scenario where the array is traversed almost double on recursion.
 6. Is this Ω(n)? is this Ω(2^n)? Why?
+Omega of n represents the lower bound of traversing the array once.
 ```
 
 ## Extension: Staircase Problem

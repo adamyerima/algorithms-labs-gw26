@@ -1,4 +1,6 @@
 def fibonacci(n):
+    global call_count
+    call_count += 1
     if n <= 0:
         return 0
     if n == 1:
@@ -16,6 +18,7 @@ def is_positive_integer(text):
 
 if __name__ == "__main__":
     import time
+    call_count = 0
     while True:
         cache = {}
         text = input("Please enter a positive integer: ")
@@ -25,3 +28,4 @@ if __name__ == "__main__":
         result = fibonacci(int(text))
         end = time.perf_counter()
         print(f"fibonacci({int(text)}) = {result}, calculating this took {end - start:.4e} seconds.")
+        print(f"This was called: ", call_count, "times")

@@ -1,4 +1,4 @@
-"""Parts 3-4: implement AVL balance factor, rotations, and iterative and recursive AVL insertion.
+"""Parts 3-4: AVL balance factor, rotations, and AVL insertion.
 
 Node structure, tree container, and height maintenance helpers are provided.
 """
@@ -57,10 +57,7 @@ class BinarySearchTree:
         if child is None:
           print(prefix + connector + direction + ": None")
         elif id(child) in seen:
-          print(
-            prefix + connector + direction + ": "
-            + node_summary(child) + " [cycle or repeated reference]"
-          )
+          print(prefix + connector + direction + ": " + node_summary(child) + " [cycle or repeated reference]")
         else:
           seen.add(id(child))
           print(prefix + connector + direction + ": " + node_summary(child))
@@ -89,58 +86,171 @@ def balance_factor(node):
 
   Return 0 if node is None.
   """
-  # TODO 3.2A: Return get_height(node.left) - get_height(node.right).
-  raise NotImplementedError("Complete balance_factor")
+  if node is None:
+    return 0
+  return get_height(node.left) - get_height(node.right)
 
 
 def rotate_left(tree, x):
-  """Perform a single left rotation around node x.
+  """Perform a single left rotation around node x."""
+  y = x.right
+  parent = x.parent
+  middle_subtree = y.left
 
-  Pivots on x's right child y. Updates child pointers, parent pointers,
-  tree.root (if x was root), and recalculates heights for x and y.
-  """
-  # TODO 3.2B: Rewire pointers so y = x.right rises into x's position; update heights of x then y.
-  raise NotImplementedError("Complete rotate_left")
+  # Move y into x's old position.
+  y.parent = parent
+  if parent is None:
+    tree.root = y
+  elif x is parent.left:
+    parent.left = y
+  else:
+    parent.right = y
+
+  # Move y's old left subtree to x's right side.
+  x.right = middle_subtree
+  if middle_subtree is not None:
+    middle_subtree.parent = x
+
+  # Put x below y.
+  y.left = x
+  x.parent = y
+
+  update_height(x)
+  update_height(y)
+  return y
 
 
 def rotate_right(tree, y):
-  """Perform a single right rotation around node y.
+  """Perform a single right rotation around node y."""
+  x = y.left
+  parent = y.parent
+  middle_subtree = x.right
 
-  Pivots on y's left child x. Updates child pointers, parent pointers,
-  tree.root (if y was root), and recalculates heights for y and x.
-  """
-  # TODO 3.2C: Rewire pointers so x = y.left rises into y's position; update heights of y then x.
-  raise NotImplementedError("Complete rotate_right")
+  # Move x into y's old position.
+  x.parent = parent
+  if parent is None:
+    tree.root = x
+  elif y is parent.left:
+    parent.left = x
+  else:
+    parent.right = x
+
+  # Move x's old right subtree to y's left side.
+  y.left = middle_subtree
+  if middle_subtree is not None:
+    middle_subtree.parent = y
+
+  # Put y below x.
+  x.right = y
+  y.parent = x
+
+  update_height(y)
+  update_height(x)
+  return x
 
 
 def rotate_left_right(tree, z):
-  """Perform a double Left-Right (LR) rotation around node z.
-
-  Rotates left on z's left child, then rotates right on z.
-  """
-  # TODO 3.2D: Call rotate_left on z.left, then rotate_right on z.
-  raise NotImplementedError("Complete rotate_left_right")
+  """Perform a double Left-Right (LR) rotation around node z."""
+  rotate_left(tree, z.left)
+  return rotate_right(tree, z)
 
 
 def rotate_right_left(tree, z):
-  """Perform a double Right-Left (RL) rotation around node z.
-
-  Rotates right on z's right child, then rotates left on z.
-  """
-  # TODO 3.2E: Call rotate_right on z.right, then rotate_left on z.
-  raise NotImplementedError("Complete rotate_right_left")
+  """Perform a double Right-Left (RL) rotation around node z."""
+  rotate_right(tree, z.right)
+  return rotate_left(tree, z)
 
 
 def avl_insert_iterative(tree, key):
   """Insert a key iteratively, restore AVL balance, and return its Node."""
-  # TODO 4.1A: BST-insert with a loop, then walk parent pointers upward updating heights and rotating at the first unbalanced node.
-  raise NotImplementedError("Complete avl_insert_iterative")
+  parent = None
+  current = tree.root
+
+  # First perform ordinary BST insertion.
+  while current is not None:
+    parent = current
+    if key < current.key:
+      current = current.left
+    elif key > current.key:
+      current = current.right
+    else:
+      return current
+
+  inserted = Node(key, parent=parent)
+  if parent is None:
+    tree.root = inserted
+  elif key < parent.key:
+    parent.left = inserted
+  else:
+    parent.right = inserted
+
+  # Walk upward from the inserted node's parent.
+  current = inserted.parent
+  while current is not None:
+    update_height(current)
+    bf = balance_factor(current)
+
+    if bf > 1:
+      if key < current.left.key:
+        rotate_right(tree, current)       # LL
+      else:
+        rotate_left_right(tree, current)  # LR
+      break
+
+    if bf < -1:
+      if key > current.right.key:
+        rotate_left(tree, current)        # RR
+      else:
+        rotate_right_left(tree, current)  # RL
+      break
+
+    current = current.parent
+
+  return inserted
 
 
 def avl_insert_recursive(tree, key):
   """Insert a key recursively, restore AVL balance, and return its Node."""
-  # TODO 4.1B: Recurse down to an empty slot; on the way back up, update heights, rotate if unbalanced, and return the subtree root.
-  raise NotImplementedError("Complete avl_insert_recursive")
+  inserted = None
+
+  def insert_subtree(node, parent):
+    nonlocal inserted
+
+    if node is None:
+      inserted = Node(key, parent=parent)
+      return inserted
+
+    if key < node.key:
+      node.left = insert_subtree(node.left, node)
+    elif key > node.key:
+      node.right = insert_subtree(node.right, node)
+    else:
+      inserted = node
+      return node
+
+    update_height(node)
+    bf = balance_factor(node)
+
+    if bf > 1:
+      if key < node.left.key:
+        rotate_right(tree, node)          # LL
+      else:
+        rotate_left_right(tree, node)     # LR
+      return node.parent
+
+    if bf < -1:
+      if key > node.right.key:
+        rotate_left(tree, node)           # RR
+      else:
+        rotate_right_left(tree, node)     # RL
+      return node.parent
+
+    return node
+
+  tree.root = insert_subtree(tree.root, None)
+  if tree.root is not None:
+    tree.root.parent = None
+  return inserted
 
 
 if __name__ == "__main__":

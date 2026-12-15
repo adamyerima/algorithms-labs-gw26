@@ -136,8 +136,8 @@ and the array state after each step. The first row is worked.
 | Step | Current `i` | Value at `i` | Children (left, right) | Largest index | Action taken | Array afterward |
 |---|---|---|---|---|---|---|
 | 1 | 0 | 4 | `left=1` (10), `right=2` (8) | 1 | Swap `arr[0]` with `arr[1]` | `[10, 4, 8, 5, 1, 2, 7]` |
-| 2 | TODO | TODO | TODO | TODO | TODO | TODO |
-| 3 | TODO | TODO | TODO | TODO | TODO | TODO |
+| 2 | 1 | 4 | `left=3` (5), `right=4` (1) | 3 | Swap `arr[1]` with `arr[3]` | `[10, 5, 8, 4, 1, 2, 7]` |
+| 3 | 3 | 4 | No children inside heap | 3 | Stop; node is a leaf | `[10, 5, 8, 4, 1, 2, 7]` |
 
 ### 1.2 Trace: Heapsort extraction passes
 
@@ -150,13 +150,15 @@ the growing sorted suffix. Pass 1 is worked.
 | Pass (`end`) | Swap root with `arr[end]` | Active heap size | Active heap after `max_heapify_down` | Sorted suffix | Full array afterward |
 |---|---|---|---|---|---|
 | 6 | Swap `15` with `7` | 6 | `[12, 7, 8, 6, 2, 3]` | `[15]` | `[12, 7, 8, 6, 2, 3, 15]` |
-| 5 | TODO | TODO | TODO | TODO | TODO |
-| 4 | TODO | TODO | TODO | TODO | TODO |
-| 3 | TODO | TODO | TODO | TODO | TODO |
-| 2 | TODO | TODO | TODO | TODO | TODO |
-| 1 | TODO | TODO | TODO | TODO | TODO |
+| 5 | Swap `12` with `3` | 5 | `[8, 6, 3, 2, 7]` | `[12, 15]` | `[8, 6, 3, 2, 7, 12, 15]` |
+| 4 | Swap `8` with `7` | 4 | `[7, 6, 3, 2]` | `[8, 12, 15]` | `[7, 6, 3, 2, 8, 12, 15]` |
+| 3 | Swap `7` with `2` | 3 | `[6, 2, 3]` | `[7, 8, 12, 15]` | `[6, 2, 3, 7, 8, 12, 15]` |
+| 2 | Swap `6` with `3` | 2 | `[3, 2]` | `[6, 7, 8, 12, 15]` | `[3, 2, 6, 7, 8, 12, 15]` |
+| 1 | Swap `3` with `2` | 1 | `[2]` | `[3, 6, 7, 8, 12, 15]` | `[2, 3, 6, 7, 8, 12, 15]` |
 
 Record the final sorted array returned by `heap_sort`.
+
+Final sorted array: `[2, 3, 6, 7, 8, 12, 15]`.
 
 ### 1.3 Implementation
 
@@ -170,13 +172,9 @@ python3 heap_practice.py
 
 ### 1.4 Short answers
 
-**TODO 1.4A:** Why does using a Max-Heap produce an *ascending* sort when
-repeatedly extracting the root to the end of the array, whereas using a Min-Heap
-produces a descending sort?
+**1.4A:** A Max-Heap places the largest value at the root. Each extraction swaps that largest value to the current end of the array, so the largest values accumulate from right to left and the final array is ascending. A Min-Heap moves the smallest value to the end each time, producing descending order.
 
-**TODO 1.4B:** Bottom-up heap construction (`build_max_heap`) takes $O(n)$ time,
-yet `heap_sort` overall requires $O(n \log n)$ time. Where does the additional
-time come from during the sorting phase?
+**1.4B:** The extra time comes from the repeated extraction phase. There are `n - 1` root swaps, and after each swap we sift down in a heap whose height is at most `O(log n)`. This costs `O(n log n)` overall.
 
 Building a heap takes $\Theta(n)$ time. Each of the $n - 1$ extractions performs
 at most $O(\log n)$ sift-down work, yielding $\Theta(n \log n)$ total time and
@@ -287,11 +285,11 @@ traversal of the tree after insertion. The first two rows are worked.
 |---|---|---|---|
 | 40 | None (Root) | Root | `[40]` |
 | 20 | 40 | Left | `[20, 40]` |
-| 60 | TODO | TODO | TODO |
-| 10 | TODO | TODO | TODO |
-| 30 | TODO | TODO | TODO |
-| 50 | TODO | TODO | TODO |
-| 70 | TODO | TODO | TODO |
+| 60 | 40 | Right | `[20, 40, 60]` |
+| 10 | 20 | Left | `[10, 20, 40, 60]` |
+| 30 | 20 | Right | `[10, 20, 30, 40, 60]` |
+| 50 | 60 | Left | `[10, 20, 30, 40, 50, 60]` |
+| 70 | 60 | Right | `[10, 20, 30, 40, 50, 60, 70]` |
 
 ### 2.2 Trace: Deletion
 
@@ -309,8 +307,8 @@ worked.
 | Target key | Deletion case | Successor key | Node spliced / replaced | In-order traversal afterward |
 |---|---|---|---|---|
 | 10 | 0 children (leaf) | None | 10 | `[20, 30, 40, 50, 60, 70]` |
-| 20 | TODO | TODO | TODO | TODO |
-| 40 | TODO | TODO | TODO | TODO |
+| 20 | 1 child | None | 20 (child 30 takes its place) | `[30, 40, 50, 60, 70]` |
+| 40 | 2 children | 50 | 50 is moved from under 60 to replace 40 | `[30, 50, 60, 70]` |
 
 ### 2.3 Implementation
 
@@ -325,11 +323,9 @@ python3 bst_practice.py
 
 ### 2.4 Short answers
 
-**TODO 2.4A:** In a two-child deletion (Case 3), why is the in-order successor
-guaranteed never to have a left child?
+**2.4A:** The in-order successor is the smallest node in the target's right subtree. If it had a left child, that left child (or a node farther down that left branch) would have a smaller key and would be the true minimum. Therefore the successor cannot have a left child.
 
-**TODO 2.4B:** When deleting the root node of the tree, what special pointer
-updates must take place regarding `tree.root` and `node.parent`?
+**2.4B:** The transplant helper changes `tree.root` to the replacement node when the deleted node is the root. It also sets the replacement node's `parent` to the deleted root's former parent, which is `None`. Thus the new root must have `parent is None`.
 
 All three basic BST operations (search, insert, delete) run in $O(h)$ time,
 where $h$ is the height of the tree. The iterative implementations require
@@ -356,17 +352,35 @@ $\lfloor \log_2 n \rfloor = 2$ with $O(\log n)$ search depth.
 
 ### 3.1 Search-path comparison
 
+The degenerate tree is a right-leaning chain because the keys are inserted in ascending order. The balanced tree has root `4`, right child `6`, and right grandchild `7`.
+
 Search for key `7` in each tree above. Record the nodes visited in order (ie: `1->2->3`) and
 the total number of key comparisons.
 
 | Tree | Search path to key `7` | Total comparisons |
 |---|---|---|
-| Degenerate BST |  |  |
-| Balanced BST |  |  |
+| Degenerate BST | `1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7` | 7 |
+| Balanced BST | `4 -> 6 -> 7` | 3 |
 
 ---
 
 ## Final check
+
+### Complexity summary
+
+| Operation | Time complexity | Auxiliary space |
+|---|---:|---:|
+| Max-heap sift-down | `O(log n)` | `O(1)` |
+| Build max-heap | `O(n)` | `O(1)` |
+| Heapsort | `O(n log n)` | `O(1)` |
+| BST search | `O(h)` | `O(1)` iterative |
+| BST insertion | `O(h)` | `O(1)` iterative |
+| BST deletion | `O(h)` | `O(1)` iterative |
+| BST search in balanced tree | `O(log n)` | `O(1)` iterative |
+| BST search in degenerate tree | `O(n)` | `O(1)` iterative |
+
+Here, `h` is the height of the BST. For a balanced tree, `h = O(log n)`; for a degenerate tree, `h = O(n)`.
+
 
 Run both practice files from within the `lab3/` directory:
 

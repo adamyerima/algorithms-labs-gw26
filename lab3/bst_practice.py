@@ -63,8 +63,27 @@ def bst_insert(tree, key):
   Preconditions: key is comparable and distinct from existing keys in tree.
   Postconditions: tree satisfies BST search invariant; new node has correct parent.
   """
-  # TODO 2.3A: Traverse downward to find parent slot, attach Node(key, parent=...), and update tree.root if empty.
-  raise NotImplementedError("Complete bst_insert")
+  parent = None
+  current = tree.root
+
+  while current is not None:
+    parent = current
+    if key < current.key:
+      current = current.left
+    elif key > current.key:
+      current = current.right
+    else:
+      return current
+
+  new_node = Node(key, parent)
+  if parent is None:
+    tree.root = new_node
+  elif key < parent.key:
+    parent.left = new_node
+  else:
+    parent.right = new_node
+
+  return new_node
 
 
 def bst_delete(tree, key):
@@ -73,8 +92,27 @@ def bst_delete(tree, key):
   Handles 0-child, 1-child, and 2-child cases using the in-order successor.
   Preserves BST search invariant and all parent pointers.
   """
-  # TODO 2.3B: Find target node z; handle 0-child, 1-child, and 2-child cases using transplant and successor.
-  raise NotImplementedError("Complete bst_delete")
+  z = bst_search(tree.root, key)
+  if z is None:
+    return None
+
+  if z.left is None:
+    transplant(tree, z, z.right)
+  elif z.right is None:
+    transplant(tree, z, z.left)
+  else:
+    successor = tree_minimum(z.right)
+
+    if successor.parent is not z:
+      transplant(tree, successor, successor.right)
+      successor.right = z.right
+      successor.right.parent = successor
+
+    transplant(tree, z, successor)
+    successor.left = z.left
+    successor.left.parent = successor
+
+  return z
 
 
 if __name__ == "__main__":
